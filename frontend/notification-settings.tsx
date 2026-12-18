@@ -63,6 +63,7 @@ export function NotificationSettings({
         selectedOption={notificationStyle === 'ps4' || notificationStyle === 'xbox' || notificationStyle === 'random' ? notificationStyle : 'ps5'}
         rgOptions={[{ data: 'ps5', label: 'PS5' }, { data: 'ps4', label: 'PS4' }, { data: 'xbox', label: 'Xbox Series X|S' }, { data: 'random', label: t('Random (PS5 / PS4 / Xbox)') }]}
         onChange={option => { updatePresentation('notificationStyle', option.data); void setNotificationStyle(option.data); }} /></Field>
+      <div key={`style-${activeStyle}-${styleSelection}`}>
       {styleSelection === 'random' && <Field description={t('Each notification randomly uses PS5, PS4 or Xbox, with matching sound and position. Consecutive styles may repeat. Preview shows PS5.')} />}
       <div data-trophy-settings-preview style={{ padding: '4px 12px 16px', minWidth: 0 }}><CardPreview achievement={settingsPreview} /></div>
       {(activeStyle === 'xbox' || styleSelection === 'random') && <>
@@ -92,6 +93,7 @@ export function NotificationSettings({
         rgOptions={[
           { data: 'steam', label: 'Steam' }, { data: 'psn', label: 'PSN' }, { data: 'off', label: t('Do not show') },
         ]} onChange={option => { updatePresentation('raritySource', option.data); void setRaritySource(option.data); }} /></Field>}
+      </div>
     </>
     <>
       <Field label={t('Notification sound')} />
