@@ -2,7 +2,7 @@ import { DialogButton, Dropdown, Field, SliderField, ToggleField, usePluginConfi
 import { useState } from 'react';
 import type { Achievement } from './card';
 import { CardPreview } from './card-preview';
-import { updatePresentation, usePresentation, type Language, type NotificationStyleSelection, type PopupCorner, type PopupDuration, type SubtitleMode } from './presentation';
+import { updatePresentation, usePresentation, type Language, type NotificationStyleSelection, type PopupCorner, type PopupDuration, type PopupSize, popupSizes, type SubtitleMode } from './presentation';
 import type { RaritySource } from './rarity';
 import { setLiveMatching } from './live-trophies';
 import { setSoundVolume, testSound } from './sound';
@@ -15,6 +15,7 @@ export function useNotificationPreferences() {
   const [raritySource, setRaritySource] = usePluginConfig<RaritySource>('raritySource');
   const [popupCorner, setPopupCorner] = usePluginConfig<PopupCorner>('popupCorner');
   const [popupDuration, setPopupDuration] = usePluginConfig<PopupDuration>('popupDuration');
+  const [popupSize, setPopupSize] = usePluginConfig<PopupSize>('popupSize');
   const [showProgress, setShowProgress] = usePluginConfig<boolean>('showProgress');
   const [enabled, setEnabled] = usePluginConfig<boolean>('enabled');
   const [notificationStyle, setNotificationStyle] = usePluginConfig<NotificationStyleSelection>('notificationStyle');
@@ -25,7 +26,7 @@ export function useNotificationPreferences() {
   return {
     matchPlayStation, setMatchPlayStation, language, setLanguage,
     subtitleMode, setSubtitleMode, raritySource, setRaritySource,
-    popupCorner, setPopupCorner, popupDuration, setPopupDuration,
+    popupCorner, setPopupCorner, popupDuration, setPopupDuration, popupSize, setPopupSize,
     showProgress, setShowProgress, enabled, setEnabled,
     notificationStyle, setNotificationStyle, completionEnabled, setCompletionEnabled,
     soundVolume, saveSoundVolume, saveXboxColor, soundStatus,
@@ -48,7 +49,7 @@ export function NotificationSettings({
   const {
     matchPlayStation, setMatchPlayStation, language, setLanguage,
     subtitleMode, setSubtitleMode, raritySource, setRaritySource,
-    popupCorner, setPopupCorner, popupDuration, setPopupDuration,
+    popupCorner, setPopupCorner, popupDuration, setPopupDuration, popupSize, setPopupSize,
     showProgress, setShowProgress, enabled, setEnabled,
     notificationStyle, setNotificationStyle, completionEnabled, setCompletionEnabled,
     soundVolume, saveSoundVolume, saveXboxColor, soundStatus,
@@ -63,6 +64,7 @@ export function NotificationSettings({
         selectedOption={notificationStyle === 'ps4' || notificationStyle === 'xbox' || notificationStyle === 'random' ? notificationStyle : 'ps5'}
         rgOptions={[{ data: 'ps5', label: 'PS5' }, { data: 'ps4', label: 'PS4' }, { data: 'xbox', label: 'Xbox Series X|S' }, { data: 'random', label: t('Random (PS5 / PS4 / Xbox)') }]}
         onChange={option => { updatePresentation('notificationStyle', option.data); void setNotificationStyle(option.data); }} /></Field>
+      <div key={`style-${activeStyle}-${styleSelection}`}>
       {styleSelection === 'random' && <Field description={t('Each notification randomly uses PS5, PS4 or Xbox, with matching sound and position. Consecutive styles may repeat. Preview shows PS5.')} />}
       <div data-trophy-settings-preview style={{ padding: '4px 12px 16px', minWidth: 0 }}><CardPreview achievement={settingsPreview} /></div>
       {(activeStyle === 'xbox' || styleSelection === 'random') && <>
@@ -75,6 +77,10 @@ export function NotificationSettings({
           { data: 'top-right', label: t('Top right') }, { data: 'top-left', label: t('Top left') },
           { data: 'bottom-right', label: t('Bottom right') }, { data: 'bottom-left', label: t('Bottom left') },
         ]} onChange={option => { updatePresentation('popupCorner', option.data); void setPopupCorner(option.data); }} /></Field>}
+      <Field label={t('Popup size')} childrenLayout="below"><Dropdown
+        selectedOption={popupSizes.includes(Number(popupSize) as PopupSize) ? Number(popupSize) : 100}
+        rgOptions={popupSizes.map(size => ({ data: size, label: size === 100 ? '100% (default)' : `${size}%` }))}
+        onChange={option => { updatePresentation('popupSize', option.data); void setPopupSize(option.data); }} /></Field>
       <Field label={t('Content and timing')} />
       <ToggleField label={t('Game progress in notifications')} description={t('Show the number of earned achievements on notifications.')}
         checked={showProgress === true} onChange={value => { updatePresentation('showProgress', value); void setShowProgress(value); }} />
@@ -92,6 +98,7 @@ export function NotificationSettings({
         rgOptions={[
           { data: 'steam', label: 'Steam' }, { data: 'psn', label: 'PSN' }, { data: 'off', label: t('Do not show') },
         ]} onChange={option => { updatePresentation('raritySource', option.data); void setRaritySource(option.data); }} /></Field>}
+      </div>
     </>
     <>
       <Field label={t('Notification sound')} />
@@ -128,4 +135,13 @@ export function NotificationSettings({
     </>
   </>;
 
+}
+
+export function PopupSizeField() {
+  const { t } = usePresentation();
+  const [popupSize, setPopupSize] = usePluginConfig<PopupSize>('popupSize');
+  return <Field label={t('Popup size')} childrenLayout="below"><Dropdown
+    selectedOption={popupSizes.includes(Number(popupSize) as PopupSize) ? Number(popupSize) : 100}
+    rgOptions={popupSizes.map(size => ({ data: size, label: size === 100 ? '100% (default)' : `${size}%` }))}
+    onChange={option => { updatePresentation('popupSize', option.data); void setPopupSize(option.data); }} /></Field>;
 }

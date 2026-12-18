@@ -132,7 +132,7 @@ export default definePlugin(async () => {
       return;
     }
     if (key === 'matchPlayStation') setLiveMatching(value !== false);
-    if (key === 'gameProfiles' || key === 'showProgress' || key === 'language' || key === 'subtitleMode' || key === 'matchPlayStation' || key === 'raritySource' || key === 'popupCorner' || key === 'popupDuration' || key === 'notificationStyle' || key === 'xboxColor') {
+    if (key === 'gameProfiles' || key === 'showProgress' || key === 'language' || key === 'subtitleMode' || key === 'matchPlayStation' || key === 'raritySource' || key === 'popupCorner' || key === 'popupDuration' || key === 'popupSize' || key === 'notificationStyle' || key === 'xboxColor') {
       presentationChanges.add(key);
       updatePresentation(key, value);
       if (key === 'notificationStyle' || key === 'gameProfiles') {
@@ -151,7 +151,7 @@ export default definePlugin(async () => {
     updateStyle(value === true);
   });
   try {
-    for (const key of ['gameProfiles', 'showProgress', 'language', 'subtitleMode', 'matchPlayStation', 'raritySource', 'popupCorner', 'popupDuration', 'notificationStyle', 'xboxColor']) {
+    for (const key of ['gameProfiles', 'showProgress', 'language', 'subtitleMode', 'matchPlayStation', 'raritySource', 'popupCorner', 'popupDuration', 'popupSize', 'notificationStyle', 'xboxColor']) {
       const value = await pluginConfig.get<unknown>(key);
       if (!presentationChanges.has(key)) {
         updatePresentation(key, value);

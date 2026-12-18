@@ -198,6 +198,9 @@ return {
         if millennium.config.get("popupCorner") == nil then
             millennium.config.set("popupCorner", "top-right")
         end
+        if millennium.config.get("popupSize") == nil then
+            millennium.config.set("popupSize", 100)
+        end
         if millennium.config.get("popupDuration") == nil then
             millennium.config.set("popupDuration", "auto")
         end

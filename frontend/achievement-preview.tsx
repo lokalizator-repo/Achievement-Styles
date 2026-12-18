@@ -5,6 +5,7 @@ import type { Achievement, TrophyGrade } from './card';
 import { CardPreview } from './card-preview';
 import { usePresentation, type NotificationStyle } from './presentation';
 import { showTestQueue } from './test-popup';
+import { PopupSizeField } from './notification-settings';
 import { loadXboxCatalog, type XboxCatalog } from './xbox-catalog';
 
 export function useXboxPreview(activeStyle: NotificationStyle, appid?: number) {
@@ -60,6 +61,7 @@ export function AchievementPreview({
     <AchievementPicker picker={picker} xboxCatalog={xboxCatalog} />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 12px 12px', minWidth: 0 }}>
       <CardPreview achievement={achievement} />
+      <PopupSizeField />
       <DialogButton disabled={picker.busy || !picker.selected} style={{ width: '100%', minWidth: 0 }} onClick={() => {
         setStatus('');
         picker.testNative();

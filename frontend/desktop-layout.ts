@@ -1,7 +1,7 @@
 import { notificationApp, rememberNotificationApp } from './game-profiles';
 import { notificationKey, syncPopupMotion } from './motion';
 import { trackNotification } from './notification-timing';
-import { chooseNotificationStyle, getPopupCorner, getPopupDuration, updatePresentation, type NotificationStyle } from './presentation';
+import { chooseNotificationStyle, getPopupSize, getPopupCorner, getPopupDuration, updatePresentation, type NotificationStyle } from './presentation';
 import { overlayScale, ps4Scale, rememberPopupScale, popupScale, type ToastMonitor } from './monitor-scale';
 import { popupLayouts, rememberPopupStyle } from './popup-layout';
 import { liveXbox, warmGameTrophies } from './live-trophies';
@@ -55,16 +55,22 @@ export function notificationStyleFor(notification: SteamNotification) {
   return style;
 }
 
+const frozenSizes = new WeakMap<SteamNotification, { width: number; height: number }>();
+
 export function desktopSize(notification: SteamNotification, appid?: number) {
   if (!isPs5Notification(notification)) return undefined;
+  const frozen = frozenSizes.get(notification);
+  if (frozen) return frozen;
   if (appid !== undefined) contexts.set(notification, appid);
   const style = notificationStyleFor(notification);
   const popupSize = popupLayouts[style];
-  const scale = style === 'ps4' || style === 'xbox' ? ps4Scale(contexts.get(notification) ?? 0) : overlayScale(contexts.get(notification) ?? 0);
+  const scale = (style === 'ps4' || style === 'xbox' ? ps4Scale(contexts.get(notification) ?? 0) : overlayScale(contexts.get(notification) ?? 0)) * getPopupSize();
   rememberPopupScale(notificationKey(notification), scale);
   rememberPopupStyle(notificationKey(notification), style);
   trackNotification(notification);
-  return { width: Math.ceil(popupSize.width * scale), height: Math.ceil(popupSize.height * scale) };
+  const size = { width: Math.ceil(popupSize.width * scale), height: Math.ceil(popupSize.height * scale) };
+  frozenSizes.set(notification, size);
+  return size;
 }
 
 export function displayAlone(notification: SteamNotification) {

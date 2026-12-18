@@ -9,12 +9,14 @@ export type Language = 'auto' | 'en' | 'ru' | 'uk';
 export type SubtitleMode = 'description' | 'earned';
 export type PopupCorner = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 export type PopupDuration = 'auto' | 5 | 7 | 10 | 15;
+export type PopupSize = 50 | 60 | 75 | 90 | 100 | 110 | 125;
+export const popupSizes: PopupSize[] = [50, 60, 75, 90, 100, 110, 125];
 export type NotificationStyle = 'ps5' | 'ps4' | 'xbox';
 export type NotificationStyleSelection = NotificationStyle | 'random';
 const dictionaries: Record<string, Record<string, string>> = { ru, uk };
 const listeners = new Set<() => void>();
 let profiles: Record<string, GameProfile> = {};
-let settings = { showProgress: false, notificationStyle: 'ps5' as NotificationStyleSelection, xboxColor: defaultXboxColor, popupCorner: 'top-right' as PopupCorner, popupDuration: 'auto' as PopupDuration, language: 'auto' as Language, subtitleMode: 'description' as SubtitleMode, raritySource: 'off' as RaritySource, steamLanguage: '', enabled: false, matchPlayStation: true };
+let settings = { showProgress: false, notificationStyle: 'ps5' as NotificationStyleSelection, xboxColor: defaultXboxColor, popupCorner: 'top-right' as PopupCorner, popupDuration: 'auto' as PopupDuration, popupSize: 100 as PopupSize, language: 'auto' as Language, subtitleMode: 'description' as SubtitleMode, raritySource: 'off' as RaritySource, steamLanguage: '', enabled: false, matchPlayStation: true };
 
 export function getGameProfile(appid?: number) {
   return profiles[String(appid)] ?? {};
@@ -22,6 +24,10 @@ export function getGameProfile(appid?: number) {
 
 export function getGamePresentation(appid?: number) {
   return { ...settings, ...getGameProfile(appid) };
+}
+
+export function getPopupSize() {
+  return settings.popupSize / 100;
 }
 
 export function getPopupCorner() {
@@ -82,6 +88,7 @@ export function updatePresentation(key: string, value: unknown) {
   else if (key === 'raritySource' && (value === 'steam' || value === 'psn' || value === 'off')) settings = { ...settings, raritySource: value };
   else if (key === 'popupCorner' && ['top-right', 'top-left', 'bottom-right', 'bottom-left'].includes(String(value))) settings = { ...settings, popupCorner: value as PopupCorner };
   else if (key === 'popupDuration' && (value === 'auto' || [5, 7, 10, 15].includes(value as number))) settings = { ...settings, popupDuration: value as PopupDuration };
+  else if (key === 'popupSize' && popupSizes.includes(Number(value) as PopupSize)) settings = { ...settings, popupSize: Number(value) as PopupSize };
   else if (key === 'steamLanguage' && typeof value === 'string') settings = { ...settings, steamLanguage: value };
   else return;
   for (const listener of listeners) listener();
